@@ -77,6 +77,11 @@
   .btn.solid { background: var(--on-dark); color: var(--charcoal-deep); }
   .btn:hover, .btn:focus-visible { background: #fff; color: var(--charcoal-deep); border-color: #fff; }
 
+  /* Showreel */
+  .reel { background: var(--charcoal); padding: 0 0 88px; }
+  .reel .player .reel-label { position: absolute; left: 24px; bottom: 20px; font-family: Oswald, sans-serif; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
+  .reel .player .play { width: 88px; height: 88px; }
+
   /* Carta */
   .letter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; }
   .letter .intro { font-family: Oswald, sans-serif; font-size: 26px; line-height: 1.3; text-transform: none; letter-spacing: 0.01em; color: var(--ink); }
@@ -162,6 +167,7 @@
   @media (max-width: 820px) {
     section { padding: 64px 0; }
     .hero { padding: 56px 0 64px; }
+    .reel { padding-bottom: 56px; }
     .hero .wrap { grid-template-columns: 1fr; gap: 28px; }
     .hero img { width: 150px; height: 150px; }
     .letter, .cv-grid { grid-template-columns: 1fr; gap: 32px; }
@@ -198,7 +204,8 @@
         <a href="tel:+351910728251">910 728 251</a>
       </p>
       <div class="actions">
-        <a class="btn solid" href="#portfolio">Ver portfólio</a>
+        <a class="btn solid" href="#showreel">Ver showreel</a>
+        <a class="btn" href="#portfolio">Ver portfólio</a>
         <a class="btn" href="cv-luan-silva.pdf" download>Descarregar CV</a>
       </div>
     </div>
@@ -206,6 +213,12 @@
 </header>
 
 <main>
+
+<section class="reel" id="showreel" aria-label="Showreel">
+  <div class="wrap">
+    <div id="reel-player"></div>
+  </div>
+</section>
 
 <section id="carta">
   <div class="wrap">
@@ -423,9 +436,7 @@
   viewer.querySelector(".close").addEventListener("click", closeViewer);
   viewer.addEventListener("click", function (e) { if (e.target === viewer) closeViewer(); });
 
-  portfolio.forEach(function (item) {
-    const fig = document.createElement("figure");
-    fig.className = "video";
+  function makePlayer(item) {
     const src = sourceOf(item);
     let player;
 
@@ -454,6 +465,19 @@
       player.className = "player empty";
       player.textContent = "Vídeo por adicionar";
     }
+
+    return player;
+  }
+
+  const reelItem = { titulo: "Showreel", drive: "1Em1r20TeuGluP-azexqVmLpkq5jAoZre" };
+  const reelPlayer = makePlayer(reelItem);
+  reelPlayer.insertAdjacentHTML("beforeend", '<span class="reel-label">Showreel</span>');
+  document.getElementById("reel-player").appendChild(reelPlayer);
+
+  portfolio.forEach(function (item) {
+    const fig = document.createElement("figure");
+    fig.className = "video";
+    const player = makePlayer(item);
 
     const cap = document.createElement("figcaption");
     if (item.categoria) {
