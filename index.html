@@ -339,18 +339,17 @@
 <script>
   /*
     PORTFÓLIO
-    Para cada vídeo, preenche:
-      categoria: o tipo de trabalho (ex.: "GTI · Apresentação")
-      titulo:    o nome da peça
-      youtube:   o ID do vídeo, a parte depois de "v=" no link
-                 (em https://www.youtube.com/watch?v=abc123XYZ o ID é abc123XYZ)
-    Podes acrescentar ou apagar entradas à vontade.
+    Cada entrada tem categoria, título e UMA destas fontes:
+      youtube: o ID do vídeo (a parte depois de "v=" no link)
+      drive:   o ID do ficheiro no Google Drive (a parte entre /d/ e /view no link);
+               o ficheiro tem de estar partilhado com "Qualquer pessoa com o link"
+    Opcional: capa: "assets/nome-da-imagem.jpg" para escolher a imagem de capa.
   */
   const portfolio = [
-    { categoria: "GTI Plus", titulo: "[TÍTULO DA PEÇA]", youtube: "" },
-    { categoria: "GTI Plus · Apresentação", titulo: "[TÍTULO DA PEÇA]", youtube: "" },
-    { categoria: "Ícones", titulo: "[TÍTULO DO EPISÓDIO]", youtube: "" },
-    { categoria: "Petrolheart", titulo: "[TÍTULO DO VÍDEO]", youtube: "" }
+    { categoria: "", titulo: "Coleção Lancer Evolution", youtube: "fBG9Z3QZEPc" },
+    { categoria: "", titulo: "Visita ao Armazém Secreto da Porsche", youtube: "8zimT1sFdwI" },
+    { categoria: "Ícones", titulo: "Lancia Fulvia", youtube: "xqxAx6gbkqo" },
+    { categoria: "GTI Plus", titulo: "E-Tour · Episódio 1", drive: "19KqzW9s8pRLnA2qiLxbbOtA0CGWDl6uO" }
   ];
 
   const grid = document.getElementById("portfolio-grid");
@@ -361,16 +360,24 @@
     fig.className = "video";
     let player;
 
-    if (item.youtube) {
+    const source = item.youtube
+      ? { thumb: "https://i.ytimg.com/vi/" + item.youtube + "/hqdefault.jpg",
+          embed: "https://www.youtube-nocookie.com/embed/" + item.youtube + "?autoplay=1&rel=0" }
+      : item.drive
+      ? { thumb: "https://drive.google.com/thumbnail?id=" + item.drive + "&sz=w1280",
+          embed: "https://drive.google.com/file/d/" + item.drive + "/preview" }
+      : null;
+
+    if (source) {
       player = document.createElement("button");
       player.type = "button";
       player.className = "player";
       player.setAttribute("aria-label", "Ver vídeo: " + item.titulo);
-      player.style.backgroundImage = "url(https://i.ytimg.com/vi/" + item.youtube + "/hqdefault.jpg)";
+      player.style.backgroundImage = "url(" + (item.capa || source.thumb) + ")";
       player.innerHTML = playIcon;
       player.addEventListener("click", function () {
         const frame = document.createElement("iframe");
-        frame.src = "https://www.youtube-nocookie.com/embed/" + item.youtube + "?autoplay=1&rel=0";
+        frame.src = source.embed;
         frame.title = item.titulo;
         frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
         frame.allowFullscreen = true;
@@ -392,7 +399,8 @@
     const title = document.createElement("div");
     title.className = "title";
     title.textContent = item.titulo;
-    cap.append(cat, title);
+    if (item.categoria) cap.append(cat);
+    cap.append(title);
 
     fig.append(player, cap);
     grid.appendChild(fig);
